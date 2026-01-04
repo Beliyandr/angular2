@@ -5,47 +5,32 @@
     <header class="todoapp__header">
       <button type="button" class="todoapp__toggle-all active"></button>
 
-      <form>
+      <form (ngSubmit)="addTodo()">
         <input
           type="text"
           class="todoapp__new-todo"
           placeholder="What needs to be done?"
+          name="title"
+          [(ngModel)]="title"
         />
       </form>
     </header>
 
     <section class="todoapp__main">
-      <!-- This is a completed todo -->
-      <div class="todo completed" *ngFor="let todo of todos">
+      <div
+        class="todo"
+        [class.completed]="todo.completed"
+        *ngFor="let todo of todos; let i = index"
+      >
         <label class="todo__status-label">
-          <input type="checkbox" class="todo__status" checked />
+          <input
+            type="checkbox"
+            class="todo__status"
+            [(ngModel)]="todo.completed"
+          />
         </label>
 
-        <span class="todo__title"> Completed Todo </span>
-
-        <!-- Remove button appears only on hover -->
-        <button type="button" class="todo__remove">×</button>
-      </div>
-
-      <!-- This todo is an active todo -->
-      <div class="todo">
-        <label class="todo__status-label">
-          <input type="checkbox" class="todo__status" />
-        </label>
-
-        <span class="todo__title"> Not Completed Todo </span>
-
-        <button type="button" class="todo__remove">×</button>
-      </div>
-
-      <!-- This todo is being edited -->
-      <div class="todo">
-        <label class="todo__status-label">
-          <input type="checkbox" class="todo__status" />
-        </label>
-
-        <!-- This form is shown instead of the title and remove button -->
-        <form>
+        <form *ngIf="editing; else titleBlock">
           <input
             type="text"
             class="todo__title-field"
@@ -53,34 +38,32 @@
             value="Todo is being edited now"
           />
         </form>
-      </div>
+        <ng-template #titleBlock>
+          <span class="todo__title"> {{ todo.title }} </span>
+          <button
+            type="button"
+            class="todo__remove"
+            (click)="todos.splice(i, 1)"
+          >
+            ×
+          </button>
+        </ng-template>
 
-      <!-- This todo is in loading state -->
-      <div class="todo">
-        <label class="todo__status-label">
-          <input type="checkbox" class="todo__status" />
-        </label>
-
-        <span class="todo__title"> Todo is being saved now </span>
-
-        <button type="button" class="todo__remove">×</button>
+        <div class="modal overlay" [class.is-active]="false">
+          <div class="modal-background has-background-white-ter"></div>
+          <div class="loader"></div>
+        </div>
       </div>
     </section>
 
-    <!-- Hide the footer if there are no todos -->
     <footer class="todoapp__footer">
-      <span class="todo-count"> 3 items left </span>
+      <span class="todo-count"> {{ activeTodos.length }} items left </span>
 
-      <!-- Active link should have the 'selected' class -->
       <nav class="filter">
         <a href="#/" class="filter__link selected"> All </a>
-
         <a href="#/active" class="filter__link"> Active </a>
-
         <a href="#/completed" class="filter__link"> Completed </a>
       </nav>
-
-      <!-- this button should be disabled if there are no completed todos -->
       <button type="button" class="todoapp__clear-completed">
         Clear completed
       </button>

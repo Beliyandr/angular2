@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 
 import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterOutlet } from '@angular/router';
 
 const todos = [
@@ -10,14 +11,44 @@ const todos = [
   { id: 4, title: 'Learn Vue', completed: true },
 ];
 
+interface Todo {
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, CommonModule],
+  imports: [RouterOutlet, CommonModule, FormsModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
 export class AppComponent {
-  title = 'my-app';
   todos = todos;
+  editing = false;
+  title = '';
+
+  handleTodoToggle(event: Event, todo: Todo) {
+    todo.completed = (event.target as HTMLInputElement).checked;
+  }
+
+  get activeTodos() {
+    return this.todos.filter((todo) => !todo.completed);
+  }
+
+  addTodo() {
+    if (this.title.trim() === '' && !this.title) {
+      return;
+    }
+
+    const newTodo: Todo = {
+      id: Date.now(),
+      title: this.title,
+      completed: false,
+    };
+
+    this.todos.push(newTodo);
+    this.title = '';
+  }
 }
