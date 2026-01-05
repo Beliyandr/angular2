@@ -1,8 +1,16 @@
 import { CommonModule } from '@angular/common';
 
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { RouterOutlet } from '@angular/router';
+import { TodoComponent } from './components/todo/todo.component';
+import { Todo } from './types/todo';
 
 const todos = [
   { id: 1, title: 'Learn Angular', completed: true },
@@ -11,23 +19,29 @@ const todos = [
   { id: 4, title: 'Learn Vue', completed: true },
 ];
 
-interface Todo {
-  id: number;
-  title: string;
-  completed: boolean;
-}
-
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, CommonModule, FormsModule],
+  imports: [
+    RouterOutlet,
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    TodoComponent,
+  ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
 export class AppComponent {
   todos = todos;
-  editing = false;
-  title = '';
+
+  todoForm = new FormGroup({
+    title: new FormControl('', [Validators.required, Validators.minLength(3)]),
+  });
+
+  getTitle() {
+    return this.todoForm.get('title') as FormControl;
+  }
 
   handleTodoToggle(event: Event, todo: Todo) {
     todo.completed = (event.target as HTMLInputElement).checked;
@@ -38,17 +52,17 @@ export class AppComponent {
   }
 
   addTodo() {
-    if (this.title.trim() === '' && !this.title) {
+    if (this.todoForm.invalid) {
       return;
     }
 
     const newTodo: Todo = {
       id: Date.now(),
-      title: this.title,
+      title: this.todoForm.value as string,
       completed: false,
     };
 
     this.todos.push(newTodo);
-    this.title = '';
+    this.todoForm.reset();
   }
 }
